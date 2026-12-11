@@ -23,10 +23,8 @@ npm run format    # prettier
 | Bio (About page)           | `src/pages/index.astro`                                 |
 | Profile photo              | `src/assets/profile.jpg` (square, at least 400×400)     |
 | Blog posts                 | `src/content/blog/*.md` or `*.mdx`                      |
-| Projects                   | `src/content/projects/*.md`                             |
 | News                       | `src/content/news/*.md`                                 |
 | Publications               | `src/data/papers.bib`                                   |
-| CV summary / PDF           | `src/partials/cv.md` / `public/cv.pdf`                  |
 | Paper PDFs                 | `public/papers/` (referenced by the `pdf` BibTeX field) |
 | Styles and colours         | `src/styles/global.css` (CSS custom properties at top)  |
 | Interactive example        | `src/components/PoincareDisk.astro`                     |

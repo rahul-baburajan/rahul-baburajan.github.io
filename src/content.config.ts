@@ -19,27 +19,6 @@ const blog = defineCollection({
   }),
 });
 
-const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/[^_]*.{md,mdx}' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      description: z.string(),
-      status: z.enum(['active', 'completed']),
-      links: z
-        .object({
-          paper: z.url().optional(),
-          code: z.url().optional(),
-          demo: z.url().optional(),
-        })
-        .default({}),
-      image: image().optional(),
-      imageAlt: z.string().optional(),
-      /** Lower numbers are listed first. */
-      order: z.number().default(100),
-    }),
-});
-
 const news = defineCollection({
   loader: glob({ base: './src/content/news', pattern: '**/[^_]*.md' }),
   schema: z.object({
@@ -49,4 +28,4 @@ const news = defineCollection({
   }),
 });
 
-export const collections = { blog, projects, news };
+export const collections = { blog, news };

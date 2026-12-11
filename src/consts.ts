@@ -15,8 +15,6 @@ export const NAV = [
   { href: '/', label: 'About' },
   { href: '/publications/', label: 'Publications' },
   { href: '/blog/', label: 'Blog' },
-  { href: '/projects/', label: 'Projects' },
-  { href: '/cv/', label: 'CV' },
 ] as const;
 
 export type SocialKey = 'email' | 'scholar' | 'github' | 'linkedin' | 'orcid' | 'bluesky' | 'x';
@@ -27,13 +25,17 @@ export type SocialKey = 'email' | 'scholar' | 'github' | 'linkedin' | 'orcid' | 
  */
 export const SOCIALS: { key: SocialKey; label: string; url: string }[] = [
   // TODO: email address, written as 'mailto:you@example.com'
-  { key: 'email', label: 'Email', url: '' },
+  { key: 'email', label: 'Email', url: 'mailto:rahul.baburajan@uit.no' },
   // TODO: Google Scholar profile URL
-  { key: 'scholar', label: 'Google Scholar', url: '' },
+  {
+    key: 'scholar',
+    label: 'Google Scholar',
+    url: 'https://scholar.google.com/citations?user=egvDcGAAAAAJ&hl=en',
+  },
   // TODO: confirm this GitHub URL
   { key: 'github', label: 'GitHub', url: 'https://github.com/rahul-baburajan' },
   // TODO: LinkedIn profile URL
-  { key: 'linkedin', label: 'LinkedIn', url: '' },
+  { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/rahul-edachali/' },
   // TODO: ORCID iD URL, e.g. https://orcid.org/0000-0000-0000-0000
   { key: 'orcid', label: 'ORCID', url: '' },
   // TODO: Bluesky profile URL
