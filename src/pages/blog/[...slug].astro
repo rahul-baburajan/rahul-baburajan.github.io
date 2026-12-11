@@ -1,0 +1,143 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import { formatDate, getPosts, readingTime, slugifyTag, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts(); // newest first
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const minutes = readingTime(post.body);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+// Show a table of contents on longer posts only.
+const showToc = tocHeadings.length >= 3 && minutes >= 4;
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  ogType="article"
+  publishedTime={post.data.pubDate}
+  modifiedTime={post.data.updatedDate}
+  math={post.data.math}
+>
+  <article>
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <p class="meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        {post.data.updatedDate && (
+          <>
+            {' '}
+            · Updated{' '}
+            <time datetime={post.data.updatedDate.toISOString()}>
+              {formatDate(post.data.updatedDate)}
+            </time>
+          </>
+        )}
+        {` · ${minutes} min read`}
+        {post.data.draft && <span class="tag draft">Draft (not published)</span>}
+      </p>
+      {post.data.tags.length > 0 && (
+        <ul class="tag-list" aria-label="Tags">
+          {post.data.tags.map((t) => (
+            <li>
+              <a class="tag" href={`/blog/tags/${slugifyTag(t)}/`}>
+                {t}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    {showToc && <TableOfContents headings={tocHeadings} />}
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  {(newer || older) && (
+    <nav class="post-nav" aria-label="More posts">
+      {older ? (
+        <a class="prev" href={`/blog/${older.id}/`} rel="prev">
+          <span class="meta">← Older</span>
+          <span>{older.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {newer && (
+        <a class="next" href={`/blog/${newer.id}/`} rel="next">
+          <span class="meta">Newer →</span>
+          <span>{newer.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
+</BaseLayout>
+
+<style>
+  .post-header {
+    margin-bottom: 2rem;
+  }
+  .post-header h1 {
+    margin-bottom: 0.5rem;
+  }
+  .post-header .meta {
+    margin-bottom: 0.6rem;
+  }
+  .draft {
+    margin-left: 0.5rem;
+    background: var(--mark);
+    color: var(--text);
+  }
+  .prose :global(img) {
+    border-radius: var(--radius);
+  }
+  .prose :global(h2),
+  .prose :global(h3) {
+    scroll-margin-top: 1.5rem;
+  }
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .post-nav a {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .post-nav a:hover span:last-child {
+    text-decoration: underline;
+  }
+  .next {
+    text-align: right;
+  }
+  @media (max-width: 560px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+    .next {
+      text-align: left;
+    }
+  }
+</style>

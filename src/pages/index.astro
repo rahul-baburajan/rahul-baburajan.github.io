@@ -1,0 +1,130 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import PublicationList from '../components/PublicationList.astro';
+import NewsList from '../components/NewsList.astro';
+import PostList from '../components/PostList.astro';
+import { getPublications } from '../lib/bib';
+import { getPosts } from '../lib/posts';
+import { SITE } from '../consts';
+// TODO: replace src/assets/profile.jpg with your photo (square works best).
+import profile from '../assets/profile.jpg';
+
+const selected = getPublications().filter((p) => p.selected);
+const news = (await getCollection('news'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<BaseLayout math={selected.some((p) => p.hasMath)}>
+  <section class="intro" aria-labelledby="intro-name">
+    <Image
+      src={profile}
+      alt={`Portrait of ${SITE.name}`}
+      width={176}
+      height={176}
+      densities={[1, 2]}
+      loading="eager"
+      fetchpriority="high"
+      class="photo"
+    />
+    <div class="intro-text">
+      <h1 id="intro-name">{SITE.name}</h1>
+      <p class="affiliation">
+        {SITE.role}
+        <br />
+        {SITE.department}
+        <br />
+        {SITE.institution}, {SITE.location}
+      </p>
+      <SocialLinks />
+    </div>
+  </section>
+
+  <section class="bio" aria-label="About me">
+    <p>
+      I am a first-year doctoral research fellow in the Department of Physics and Technology at UiT
+      The Arctic University of Norway in Tromsø, supervised by Prof. Georgios Leontidis and part of{' '}
+      <a href="https://www.visual-intelligence.no/">Visual Intelligence</a>, a Norwegian centre for
+      research-based innovation. My research is on geometry-aware and group-equivariant
+      representation learning, with a focus on hyperbolic neural networks and hyperbolic
+      vision-language models for multimodal learning. In my PhD I apply these ideas to palynology
+      and the study of microfossils, with Equinor as industry partner. I came to machine learning
+      from a background in physics.
+    </p>
+  </section>
+
+  {selected.length > 0 && (
+    <section aria-labelledby="selected-pubs">
+      <h2 id="selected-pubs" class="section-title">
+        Selected publications
+      </h2>
+      <PublicationList publications={selected} groupYears={false} headingLevel={3} />
+      <p class="more-link">
+        <a href="/publications/">All publications →</a>
+      </p>
+    </section>
+  )}
+
+  {news.length > 0 && (
+    <section aria-labelledby="news">
+      <h2 id="news" class="section-title">
+        News
+      </h2>
+      <NewsList items={news} />
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section aria-labelledby="latest-posts">
+      <h2 id="latest-posts" class="section-title">
+        Latest posts
+      </h2>
+      <PostList posts={posts} showTags={false} headingLevel={3} />
+      <p class="more-link">
+        <a href="/blog/">All posts →</a>
+      </p>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .intro {
+    display: flex;
+    gap: 1.75rem;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .photo {
+    flex: none;
+    width: 176px;
+    height: 176px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bg-soft);
+  }
+  .intro-text h1 {
+    margin-bottom: 0.35rem;
+  }
+  .affiliation {
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+  }
+  @media (max-width: 560px) {
+    .intro {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .photo {
+      width: 128px;
+      height: 128px;
+    }
+  }
+</style>

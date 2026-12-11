@@ -1,0 +1,76 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, readingTime, slugifyTag } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  showTags?: boolean;
+  headingLevel?: 2 | 3;
+}
+const { posts, showTags = true, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<ul class="post-list">
+  {posts.map((post) => (
+    <li>
+      <Heading class="post-title">
+        <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+        {post.data.draft && <span class="tag draft">Draft</span>}
+      </Heading>
+      <p class="meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time> ·{' '}
+        {readingTime(post.body)} min read
+      </p>
+      <p class="desc">{post.data.description}</p>
+      {showTags && post.data.tags.length > 0 && (
+        <ul class="tag-list" aria-label="Tags">
+          {post.data.tags.map((t) => (
+            <li>
+              <a class="tag" href={`/blog/tags/${slugifyTag(t)}/`}>
+                {t}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .post-list > li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .post-list > li:last-child {
+    border-bottom: 0;
+  }
+  .post-title {
+    font-size: 1.15rem;
+    margin: 0 0 0.2rem;
+  }
+  .post-title a {
+    text-decoration: none;
+  }
+  .post-title a:hover {
+    text-decoration: underline;
+  }
+  .meta {
+    margin: 0 0 0.35rem;
+  }
+  .desc {
+    margin: 0 0 0.5rem;
+  }
+  .draft {
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    background: var(--mark);
+    color: var(--text);
+  }
+</style>

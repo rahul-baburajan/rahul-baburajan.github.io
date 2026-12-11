@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationList from '../components/PublicationList.astro';
+import { getPublications } from '../lib/bib';
+import { SOCIALS } from '../consts';
+
+const pubs = getPublications();
+const scholar = SOCIALS.find((s) => s.key === 'scholar')?.url;
+---
+
+<BaseLayout
+  title="Publications"
+  description="Publications by Rahul Baburajan."
+  math={pubs.some((p) => p.hasMath)}
+>
+  <header class="page-header">
+    <h1>Publications</h1>
+    {scholar && (
+      <p>
+        Also on <a href={scholar}>Google Scholar</a>.
+      </p>
+    )}
+  </header>
+  {pubs.length > 0 ? (
+    <PublicationList publications={pubs} />
+  ) : (
+    <p class="muted">Publications will be listed here.</p>
+  )}
+</BaseLayout>

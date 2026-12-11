@@ -1,0 +1,174 @@
+---
+import { groupByYear, type Publication } from '../lib/bib';
+
+interface Props {
+  publications: Publication[];
+  /** Group under year headings (full list) or show a flat list (home page). */
+  groupYears?: boolean;
+  headingLevel?: 2 | 3;
+}
+
+const { publications, groupYears = true, headingLevel = 2 } = Astro.props;
+const groups: [string | null, Publication[]][] = groupYears
+  ? groupByYear(publications)
+  : [[null, publications]];
+const YearTag = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<div class="publications">
+  {groups.map(([year, pubs]) => (
+    <section aria-label={year ?? undefined}>
+      {year && <YearTag class="year">{year}</YearTag>}
+      <ol class="pub-list">
+        {pubs.map((p) => (
+          <li class="pub" id={p.key}>
+            {p.venueShort && <span class="venue-badge">{p.venueShort}</span>}
+            <div class="pub-body">
+              <div class="pub-title" set:html={p.title} />
+              <div class="pub-authors">
+                {p.authors.map((a, i) => (
+                  <>
+                    {a.isMe ? <strong>{a.name}</strong> : a.name}
+                    {i < p.authors.length - 2
+                      ? ', '
+                      : i === p.authors.length - 2
+                        ? p.authors.length > 2
+                          ? ', and '
+                          : ' and '
+                        : ''}
+                  </>
+                ))}
+              </div>
+              <div class="pub-venue">
+                {p.venue && <em set:html={p.venue} />}
+                {p.venue && p.year ? ', ' : ''}
+                {p.year}
+              </div>
+              <div class="pub-actions">
+                {p.links.map((l) => (
+                  <a class="button" href={l.href}>
+                    {l.label}
+                  </a>
+                ))}
+                <button type="button" class="button" data-copy-bibtex={p.bibtex}>
+                  <span data-label>Copy BibTeX</span>
+                </button>
+              </div>
+              {p.abstract && (
+                <details class="pub-abstract">
+                  <summary>Abstract</summary>
+                  <p set:html={p.abstract} />
+                </details>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</div>
+
+<style>
+  .year {
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin: 2rem 0 0.75rem;
+  }
+  .pub-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .pub {
+    display: flex;
+    gap: 0.9rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pub:last-child {
+    border-bottom: 0;
+  }
+  .pub:target {
+    background: var(--accent-soft);
+  }
+  .venue-badge {
+    flex: none;
+    align-self: flex-start;
+    min-width: 4.25rem;
+    text-align: center;
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--bg);
+    margin-top: 0.25rem;
+  }
+  .pub-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .pub-title {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .pub-authors,
+  .pub-venue {
+    font-size: 0.95rem;
+  }
+  .pub-venue {
+    color: var(--text-muted);
+  }
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+  .pub-abstract {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .pub-abstract summary {
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    color: var(--accent);
+    width: fit-content;
+  }
+  .pub-abstract p {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg-soft);
+    border-radius: var(--radius);
+  }
+  @media (max-width: 560px) {
+    .pub {
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-bibtex]').forEach((button) => {
+    const label = button.querySelector<HTMLElement>('[data-label]');
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copyBibtex ?? '';
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        ok = false;
+      }
+      if (label) {
+        label.textContent = ok ? 'Copied' : 'Copy failed';
+        setTimeout(() => (label.textContent = 'Copy BibTeX'), 1800);
+      }
+    });
+  });
+</script>
