@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Content as Summary } from '../partials/cv.md';
+---
+
+<BaseLayout title="CV" description="Curriculum vitae of Rahul Baburajan.">
+  <header class="page-header">
+    <h1>Curriculum vitae</h1>
+  </header>
+  <p>
+    <a class="button download" href="/cv.pdf" download>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path
+          d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+      Download CV (PDF)
+    </a>
+    <a class="view-link" href="/cv.pdf">
+      Open in browser
+    </a>
+  </p>
+  <div class="prose">
+    <Summary />
+  </div>
+</BaseLayout>
+
+<style>
+  .download {
+    font-size: 0.9rem;
+    padding: 0.45rem 0.85rem;
+  }
+  .view-link {
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    margin-left: 0.75rem;
+  }
+</style>

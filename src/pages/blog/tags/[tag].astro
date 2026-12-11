@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPosts, getTags, slugifyTag, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return getTags(posts).map(({ tag, slug }) => ({
+    params: { tag: slug },
+    props: { tag, posts: posts.filter((p) => p.data.tags.some((t) => slugifyTag(t) === slug)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Posts tagged “${tag}”`}
+  description={`Blog posts by Rahul Baburajan tagged ${tag}.`}
+>
+  <header class="page-header">
+    <h1>Posts tagged “{tag}”</h1>
+    <p>
+      <a href="/blog/">← All posts</a>
+    </p>
+  </header>
+  <PostList posts={posts} />
+</BaseLayout>

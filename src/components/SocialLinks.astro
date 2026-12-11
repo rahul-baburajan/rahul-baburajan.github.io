@@ -1,0 +1,72 @@
+---
+import { siBluesky, siGithub, siGooglescholar, siOrcid, siX } from 'simple-icons';
+import { SOCIALS, type SocialKey } from '../consts';
+
+// Brand paths from Simple Icons (CC0). LinkedIn and email use simple custom glyphs.
+const paths: Record<SocialKey, string> = {
+  github: siGithub.path,
+  scholar: siGooglescholar.path,
+  orcid: siOrcid.path,
+  bluesky: siBluesky.path,
+  x: siX.path,
+  linkedin:
+    'M3 3h18v18H3z M7 10v7 M7 7v.01 M11 17v-7 M11 13.2c0-1.9 1-3.2 2.6-3.2 1.6 0 2.4 1 2.4 3V17',
+  email: 'M3 5h18v14H3z M3 6l9 7 9-7',
+};
+const stroked = new Set<SocialKey>(['linkedin', 'email']);
+const links = SOCIALS.filter((s) => s.url);
+---
+
+{links.length > 0 && (
+  <ul class="socials">
+    {links.map((s) => (
+      <li>
+        <a
+          href={s.url}
+          rel={s.key === 'email' ? undefined : 'me noopener'}
+          aria-label={s.label}
+          title={s.label}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            {stroked.has(s.key) ? (
+              <path
+                d={paths[s.key]}
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            ) : (
+              <path d={paths[s.key]} fill="currentColor" />
+            )}
+          </svg>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: var(--text-muted);
+  }
+  a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+</style>

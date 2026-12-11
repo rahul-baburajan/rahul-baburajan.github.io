@@ -1,0 +1,54 @@
+---
+title: 'Geodesics in the Poincaré disk'
+description: 'An example post showing how to embed an interactive component in MDX, using the Poincaré disk model of hyperbolic space.'
+pubDate: 2026-12-11
+tags: ['hyperbolic geometry', 'example']
+draft: true
+math: true
+---
+
+import PoincareDisk from '../../components/PoincareDisk.astro';
+
+This is an **example draft**. It is visible in `npm run dev` and left out of production builds
+because `draft: true` is set in the frontmatter. It shows three things: MDX components, KaTeX math
+and syntax-highlighted code.
+
+## The Poincaré disk
+
+The Poincaré disk model represents the hyperbolic plane as the open unit disk
+$\mathbb{D} = \{ z \in \mathbb{R}^2 : \lVert z \rVert < 1 \}$ with the metric
+
+$$
+ds^2 = \frac{4\,\lVert dz \rVert^2}{\left(1 - \lVert z \rVert^2\right)^2}.
+$$
+
+Distances grow without bound near the boundary, and the distance between two points is
+
+$$
+d(u, v) = \operatorname{arcosh}\!\left(1 + \frac{2\,\lVert u - v \rVert^2}{\left(1 - \lVert u \rVert^2\right)\left(1 - \lVert v \rVert^2\right)}\right).
+$$
+
+## Geodesics
+
+Geodesics are diameters of the disk, or arcs of circles that meet the boundary at right angles.
+Drag the two points below. When both points are near the boundary, the shortest path bends towards
+the centre, where distances are cheaper.
+
+<PoincareDisk />
+
+## How the island works
+
+The component in `src/components/PoincareDisk.astro` renders a `<canvas>` and a small `<script>`.
+Astro bundles that script only on pages that use the component, so other pages ship no extra JavaScript.
+
+```ts
+// Centre of the circle through p and q that is orthogonal to the unit circle:
+// solve p·c = (|p|² + 1) / 2 and q·c = (|q|² + 1) / 2.
+const det = p.x * q.y - p.y * q.x;
+const c = { x: (a * q.y - b * p.y) / det, y: (p.x * b - q.x * a) / det };
+```
+
+## Further reading
+
+To use the component in another post, import it at the top of an `.mdx` file and place `<PoincareDisk />`
+where it should appear. Initial positions can be set with `a={[x, y]}` and `b={[x, y]}`.

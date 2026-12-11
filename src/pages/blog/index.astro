@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, getTags } from '../../lib/posts';
+
+const posts = await getPosts();
+const tags = getTags(posts);
+---
+
+<BaseLayout
+  title="Blog"
+  description="Notes and posts by Rahul Baburajan on representation learning, geometry and multimodal models."
+>
+  <header class="page-header">
+    <h1>Blog</h1>
+    <p>
+      Notes on representation learning, geometry and multimodal models.{' '}
+      <a href="/rss.xml">RSS feed</a>.
+    </p>
+  </header>
+  {tags.length > 0 && (
+    <nav aria-label="Tags" class="tags">
+      <ul class="tag-list">
+        {tags.map((t) => (
+          <li>
+            <a class="tag" href={`/blog/tags/${t.slug}/`}>
+              {t.tag} <span class="sr-only">({t.count} posts)</span>
+              <span aria-hidden="true">· {t.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">No posts yet.</p>}
+</BaseLayout>
+
+<style>
+  .tags {
+    margin-bottom: 1.5rem;
+  }
+</style>
